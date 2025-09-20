@@ -1,0 +1,6 @@
+How MFCCs are computed:
+- Framing: Audio is split into short windows (e.g., 25ms).
+- FFT: Each frame is converted to frequency domain.
+- Mel Filterbank: Frequencies are warped to the Mel scale.
+- Logarithm: Log of energy in each Mel band.
+- DCT: Discrete Cosine Transform compresses the log-Mel spectrum into MFCCs.

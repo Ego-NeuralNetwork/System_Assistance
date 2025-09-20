@@ -1,0 +1,59 @@
+✅ Fixes You Can Try
+1. Balance & expand dataset
+
+Record 30–50 samples per command.
+
+Speak naturally with variations:
+
+“Run the script” / “Please run script” / “Execute script”
+
+“Clear my downloads” / “Delete downloads”
+
+This way, the model learns the intent instead of exact phrasing.
+
+2. Improve features
+
+Right now we use:
+
+mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
+feature = np.mean(mfcc.T, axis=0)
+
+
+You can add deltas & delta-deltas:
+
+mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
+delta = librosa.feature.delta(mfcc)
+delta2 = librosa.feature.delta(mfcc, order=2)
+
+features = np.hstack([
+    np.mean(mfcc.T, axis=0),
+    np.mean(delta.T, axis=0),
+    np.mean(delta2.T, axis=0)
+])
+
+
+This captures how speech changes over time (not just static average).
+
+3. Add a confidence threshold
+
+Instead of always executing the top prediction:
+
+probs = clf.predict_proba(feature)[0]
+pred_idx = np.argmax(probs)
+confidence = probs[pred_idx]
+
+if confidence < 0.6:   # adjustable
+    print("❌ Not confident, please repeat")
+else:
+    command = clf.classes_[pred_idx]
+    print(f"🤖 Executing: {command}")
+    route_task(command)
+
+
+This avoids wrong actions when the model is unsure.
+
+👉 So for your case:
+
+Add deltas to MFCCs (fixes confusion).
+
+Add a confidence threshold (prevents false triggers).
